@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yaprewind — your year in chat, rewound</title>
+<meta name="description" content="Turn a WhatsApp chat export into 13 story cards: who texts first, who replies fastest, your busiest day. Runs in your browser. Nothing is uploaded.">
+<meta property="og:title" content="Yaprewind — a year of yapping, rewound">
+<meta property="og:description" content="Drop in a WhatsApp chat export, get 13 story cards. Private: it runs in your browser and uploads nothing.">
+<meta property="og:image" content="https://sujitds8223-wq.github.io/yaprewind/og.png">
+<meta property="og:url" content="https://sujitds8223-wq.github.io/yaprewind/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#15120f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff5b35'/><path d='M30 18 12 32l18 14zM52 18 34 32l18 14z' fill='%2315120f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#15120f;--cream:#f6ecdc;--tang:#ff5b35;--sun:#f4c531;--mut:#a99d8b;--line:#2e2822;--panel:#1d1915}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{overflow-x:clip;background:var(--ink);color:var(--cream);font:500 17px/1.55 "Bricolage Grotesque",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px;max-width:1120px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:30px;height:30px}
+.pill{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:6px 12px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:#35c98a}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:36px 22px 80px;max-width:1120px;margin:0 auto}
+.kick{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--tang);font-weight:700;margin-bottom:18px}
+h1{font-size:clamp(46px,7.6vw,100px);line-height:.94;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;color:var(--tang)}
+.lede{font-size:19px;color:#d9cdb9;max-width:34em;margin:26px 0 30px}
+.drop{display:block;border:2px dashed #5a4f43;border-radius:22px;padding:26px 24px;cursor:pointer;transition:border-color .15s,background .15s;max-width:520px}
+.drop:hover,.drop.over{border-color:var(--tang);background:var(--panel)}
+.drop strong{display:inline-block;background:var(--tang);color:var(--ink);font-weight:800;font-size:19px;padding:13px 22px;border-radius:14px;margin-bottom:12px}
+.drop span{display:block;color:var(--mut);font-size:15px}
+.err{color:#ff9a84;margin-top:12px;max-width:520px}
+.ghost{background:none;border:0;color:var(--cream);font-weight:700;padding:14px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#6a5e50}
+.ghost:hover{text-decoration-color:var(--tang)}
+.fan{position:relative;height:520px}
+.fan canvas{position:absolute;width:230px;border-radius:20px;box-shadow:0 30px 60px #0009;top:50%;left:50%}
+.fan canvas:nth-child(1){transform:translate(-105%,-52%) rotate(-9deg)}
+.fan canvas:nth-child(2){transform:translate(-50%,-56%) rotate(1deg);z-index:2}
+.fan canvas:nth-child(3){transform:translate(6%,-46%) rotate(9deg)}
+section.blk{border-top:1px solid var(--line);padding:72px 0}
+h2{font-size:clamp(32px,4.6vw,54px);line-height:1;letter-spacing:-.03em;font-weight:800;margin-bottom:30px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px}
+.box h3{font-size:22px;margin-bottom:12px}
+.box ol{padding-left:22px;color:#d9cdb9}
+.box li{margin:6px 0}
+.cards{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;counter-reset:c}
+.cards li{counter-increment:c;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:baseline}
+.cards li::before{content:counter(c,decimal-leading-zero);color:var(--tang);font-weight:800;font-size:14px}
+.price{margin-top:22px;color:var(--sun);font-weight:700}
+.big{font-size:clamp(22px,2.6vw,30px);line-height:1.3;max-width:26em;color:#e9dcc6}
+details{border-bottom:1px solid var(--line);padding:16px 0;max-width:760px}
+summary{font-weight:700;font-size:19px;cursor:pointer}
+details p{color:#d9cdb9;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--mut);font-size:14px}
+#viewer{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));z-index:10}
+.vbar{display:flex;justify-content:space-between;width:min(100%,460px)}
+.vbar button,.vbar select{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px}
+.prog{display:flex;gap:4px;width:min(100%,460px)}
+.prog i{flex:1;height:4px;border-radius:2px;background:#3a332b}
+.prog i.on{background:var(--cream)}
+.stage{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+#cv{height:min(100%,calc((100vw - 32px)*16/9));aspect-ratio:9/16;border-radius:22px;cursor:pointer}
+.vact,.pay{display:flex;gap:10px;width:min(100%,460px)}
+.vact button,.pay a,.pay button{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 10px;font-weight:800;font-size:16px;white-space:nowrap;text-align:center;text-decoration:none}
+.vact button.nav{flex:0 0 52px;font-size:22px;line-height:1}
+.vact .primary,.pay .primary{background:var(--tang);color:var(--ink);border-color:var(--tang)}
+.pay button{flex:0 0 auto;padding:13px 16px}
+@media(max-width:820px){
+  .hero{grid-template-columns:1fr;padding-top:14px;gap:10px}
+  .fan{height:380px;order:2}
+  .fan canvas{width:170px}
+  .two{grid-template-columns:1fr}
+  .pill{font-size:12px}
+  section.blk{padding:54px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.drop{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ff5b35"/><path d="M30 18 12 32l18 14zM52 18 34 32l18 14z" fill="#15120f"/></svg>yaprewind</a>
+  <span class="pill"><i></i>Runs on your device · nothing uploaded</span>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div>
+      <p class="kick">For WhatsApp chats · <span id="edition"></span> edition</p>
+      <h1>A year of yapping, <em>rewound.</em></h1>
+      <p class="lede">Drop in a chat export and get your year together as 13 story cards: who texts first, who replies in nine seconds, the day you sent 400 messages. It all happens in your browser. Your chat is never uploaded.</p>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip" hidden>
+        <strong id="dropcta">Choose your chat export</strong>
+        <span>The .txt or .zip from WhatsApp's "Export chat". You can also drag it here.</span>
+      </label>
+      <p class="err" id="err" role="alert" hidden></p>
+      <button class="ghost" id="demo">No export handy? Play a sample rewind →</button>
+    </div>
+    <div class="fan" aria-hidden="true"><canvas width="540" height="960"></canvas><canvas width="540" height="960"></canvas><canvas width="540" height="960"></canvas></div>
+  </section>
+
+  <section class="blk"><div class="wrap">
+    <h2>Getting your export takes a minute</h2>
+    <div class="two">
+      <div class="box"><h3>Android</h3><ol><li>Open the chat.</li><li>Tap ⋮, then More, then Export chat.</li><li>Choose "Without media".</li><li>Save the file, then pick it above.</li></ol></div>
+      <div class="box"><h3>iPhone</h3><ol><li>Open the chat and tap the name at the top.</li><li>Scroll down to Export Chat.</li><li>Choose "Without Media".</li><li>Save to Files, then pick it above.</li></ol></div>
+    </div>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <h2>Thirteen cards, sized for stories</h2>
+    <ol class="cards">
+      <li>The cover</li><li>The count</li><li>Who carried the chat</li><li>Your loudest month</li><li>The day it all went off</li><li>When the chat comes alive</li><li>Who texts first</li><li>Reply speed</li><li>Emoji of the year</li><li>Words you wore out</li><li>The streak, and the silence</li><li>The awards</li><li>The recap</li>
+    </ol>
+    <p class="price" id="priceline" hidden></p>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <h2>We can't read your chat</h2>
+    <p class="big">This page has no server to send your messages to, no account and no upload. Your browser reads the file, draws the cards and forgets everything when you close the tab. Test it: load the page, switch on airplane mode, then add your chat.</p>
+  </div></section>
+
+  <section class="blk"><div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Does it work with group chats?</summary><p>Yes. With more than two people, the head-to-head cards become rankings of the six most active members.</p></details>
+    <details><summary>Which exports does it read?</summary><p>Android and iPhone exports, as .txt or .zip, with 12-hour or 24-hour times and day-first or month-first dates. If a file fails, export it again without media.</p></details>
+    <details><summary>Can I pick a different year?</summary><p>Yes. Once your cards open, the menu at the top switches between each year in the chat and all-time.</p></details>
+    <details><summary>Is this made by WhatsApp?</summary><p>No. Yaprewind is an independent project and is not affiliated with WhatsApp or Meta.</p></details>
+  </div></section>
+  <footer><div class="wrap">Yaprewind is an independent project, not affiliated with WhatsApp or Meta. Your chat stays on your device.</div></footer>
+</main>
+
+<section id="viewer" hidden>
+  <div class="vbar"><button id="back">← Start over</button><select id="year" aria-label="Year"></select></div>
+  <div class="prog" id="prog"></div>
+  <div class="stage"><canvas id="cv" width="1080" height="1920" role="img" aria-label="Story card"></canvas></div>
+  <div class="vact" id="vact"><button class="nav" id="prev" aria-label="Previous card">‹</button><button class="primary" id="save">Save card</button><button id="share">Share</button><button class="nav" id="next" aria-label="Next card">›</button></div>
+  <div class="pay" id="pay" hidden><a class="primary" id="buy" target="_blank" rel="noopener">Unlock all 13 cards</a><button id="code">I have a code</button></div>
+</section>
+
+<script>
+/* ---------- settings: the only block you need to edit ---------- */
+const CONFIG={
+  name:'yaprewind',
+  site:'sujitds8223-wq.github.io/yaprewind',          // text printed on every card. Empty = the address this page is served from.
+  checkoutUrl:'',     // EMPTY = all 13 cards free. Paste your payment link to switch the paywall on.
+  price:'$2.99',
+  freeCards:5,
+  codeHashes:['eb4cae472e29dd708fa011ddd5a791bcd0c5bcebaed22d589e04af4d6d6892b4'] // SHA-256 of each valid unlock code, uppercase. See LAUNCH.md.
+};
+/* ---------------------------------------------------------------- */
+const $=s=>document.querySelector(s);
+const qs=new URLSearchParams(location.search);
+const SITE=CONFIG.site||(location.host+location.pathname).replace(/\/(index\.html)?$/,'');
+const LS={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const paywall=!!CONFIG.checkoutUrl||qs.has('paywall');
+let unlocked=!paywall||LS.get('yr_u')==='1';
+
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MO=MON.map(m=>m.slice(0,3));
+const DOW=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const GAP=6*3600e3;
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const hr12=h=>`${h%12||12} ${h<12?'AM':'PM'}`;
+const dur=ms=>{const s=ms/1e3;return s<90?`${Math.round(s)} sec`:s<5400?`${Math.round(s/60)} min`:`${(s/3600).toFixed(1)} hr`};
+const dd=k=>{const d=new Date(k*864e5);return `${d.getUTCDate()} ${MO[d.getUTCMonth()]}`};
+const short=(s,n=14)=>{const a=[...s];return a.length>n?a.slice(0,n-1).join('')+'…':s};
+const STOP=new Set(`the and you that for are but not with have this was just what your all can get like its it's i'm im don't dont from they when will one about how out know got now then there she him her his our too yes yeah okay ok haan han nahi nhi hai hain kya toh ka ki ke ko bhi aur mein main se ho hi na tha thi kar raha rahi rhe hoon hu hun mai me tu tum aap ye yeh wo woh koi kuch abhi bas par pe liye wala wali acha accha theek thik did does had has been were would could should than them their because really going want need think good time well see much more some very back only also still here where who why which into over mine am is it in on at of to a an we he so do if or as be my no up me us i'll i've you're that's can't didn't won't it'll let's edited message deleted`.split(/\s+/));
+const EMO=/\p{Extended_Pictographic}(?:\ufe0f|\u200d\p{Extended_Pictographic}|[\u{1F3FB}-\u{1F3FF}])*/gu;
+const LAUGH=/(?:ha){2,}|\blo+l\b|\blmf?ao+\b|😂|🤣|💀/i;
+const MEDIA=/^<[^>]*omitted>$|^(image|video|audio|sticker|gif|document|contact card|video note) omitted$|^<attached: |\(file attached\)$/i;
+const DEL=/^(this message was deleted|you deleted this message)\.?$/i;
+
+/* ---------- reading the export ---------- */
+async function readExport(file){
+  const buf=new Uint8Array(await file.arrayBuffer());
+  if(buf[0]!==0x50||buf[1]!==0x4b) return new TextDecoder().decode(buf);
+  const dv=new DataView(buf.buffer);
+  let e=buf.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('That zip looks damaged. Try exporting the chat again.');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  for(let i=0;i<n;i++){
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);
+    const name=new TextDecoder().decode(buf.subarray(p+46,p+46+nl));
+    if(/\.txt$/i.test(name)){
+      const s=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true),data=buf.subarray(s,s+csize);
+      if(method===0)return new TextDecoder().decode(data);
+      const out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return new TextDecoder().decode(out);
+    }
+    p+=46+nl+xl+cl;
+  }
+  throw new Error('No chat file inside that zip. Export the chat again, without media.');
+}
+
+function parseChat(text){
+  const lines=text.replace(/[\u200e\u200f\ufeff\u202a-\u202e]/g,'').replace(/[\u202f\u00a0]/g,' ').split(/\r?\n/);
+  const H=/^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*(?:([AaPp])\.?\s?[Mm]\.?)?\]?\s*(?:[-–]\s)?(.*)$/;
+  const SYS=/ (added|removed|changed|created|joined|pinned|deleted) /i;
+  const raw=[];let mA=0,mB=0,cur=null;
+  for(const line of lines){
+    const m=H.exec(line);
+    if(m&&+m[5]<60&&+m[4]<24){
+      if(m[1].length<4){mA=Math.max(mA,+m[1]);mB=Math.max(mB,+m[2]);}
+      const r=/^([^:]{1,48}):\s?([\s\S]*)$/.exec(m[8]);
+      if(!r||SYS.test(r[1]+' ')){cur=null;continue;}
+      cur={p:m,a:r[1].replace(/^~\s*/,'').trim(),x:r[2]};raw.push(cur);
+    }else if(cur)cur.x+='\n'+line;
+  }
+  const build=monthFirst=>{const out=[];
+  for(const r of raw){
+    const m=r.p;let y,mo,d;
+    if(m[1].length===4){y=+m[1];mo=+m[2];d=+m[3];}
+    else{y=+m[3];if(y<100)y+=2000;if(monthFirst){mo=+m[1];d=+m[2];}else{d=+m[1];mo=+m[2];}}
+    if(mo<1||mo>12||d<1||d>31)continue;
+    let h=+m[4];if(m[7])h=h%12+(/p/i.test(m[7])?12:0);
+    const ts=new Date(y,mo-1,d,h,+m[5],+(m[6]||0)).getTime();
+    if(isNaN(ts))continue;
+    const x=r.x.replace(/\s*<This message was edited>$/,'').trim();
+    out.push({ts,a:r.a,x,media:MEDIA.test(x),del:DEL.test(x)});
+  }
+  return out;};
+  // Day-first vs month-first: decided by any number above 12. If every date is ambiguous,
+  // keep the reading where time runs forward and the chat spans the shorter period.
+  const score=o=>{let back=0;for(let i=1;i<o.length;i++)if(o[i].ts<o[i-1].ts)back++;return back*1e15+(o.length?o[o.length-1].ts-o[0].ts:0);};
+  let out;
+  if(mA>12||mB>12)out=build(mA<=12);
+  else{const d=build(false),m=build(true);out=score(m)<score(d)?m:d;}
+  return out.sort((a,b)=>a.ts-b.ts);
+}
+
+/* ---------- the numbers ---------- */
+function analyze(msgs,title,yl){
+  const S={n:msgs.length,title,yl,byMonth:Array(12).fill(0),byHour:Array(24).fill(0),byDow:Array(7).fill(0),media:0,wordsTotal:0,awards:[]};
+  const people=new Map(),days=new Map(),emoji=new Map(),words=new Map();
+  const inc=(m,k)=>m.set(k,(m.get(k)||0)+1);
+  let prev=null;
+  for(const m of msgs){
+    let p=people.get(m.a);
+    if(!p){p={name:m.a,n:0,words:0,media:0,emoji:new Map(),starts:0,rep:[],night:0,laughs:0,q:0};people.set(m.a,p);}
+    p.n++;
+    const d=new Date(m.ts),h=d.getHours();
+    S.byMonth[d.getMonth()]++;S.byHour[h]++;S.byDow[d.getDay()]++;
+    inc(days,Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5));
+    if(h<5)p.night++;
+    if(m.media){p.media++;S.media++;}
+    else if(!m.del){
+      const t=m.x.replace(/https?:\/\/\S+/g,'');
+      const ws=t.toLowerCase().match(/\p{L}[\p{L}\p{M}']+/gu)||[];
+      p.words+=ws.length;S.wordsTotal+=ws.length;
+      for(const w of ws)if(w.length>2&&!STOP.has(w))inc(words,w);
+      for(const e of t.match(EMO)||[]){inc(emoji,e);inc(p.emoji,e);}
+      if(LAUGH.test(t))p.laughs++;
+      if(t.includes('?'))p.q++;
+    }
+    if(!prev||m.ts-prev.ts>GAP)p.starts++;
+    else if(prev.a!==m.a)p.rep.push(m.ts-prev.ts);
+    prev=m;
+  }
+  const top=(m,k)=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,k);
+  S.ppl=[...people.values()].sort((a,b)=>b.n-a.n);
+  for(const p of S.ppl){const r=p.rep.sort((a,b)=>a-b);p.med=r.length>=3?r[r.length>>1]:Infinity;p.fav=top(p.emoji,1)[0]?.[0]||'';p.avg=p.words/Math.max(1,p.n-p.media);}
+  S.starts=S.ppl.reduce((a,p)=>a+p.starts,0);
+  S.activeDays=days.size;S.perDay=Math.round(S.n/Math.max(1,days.size));
+  S.pkMonth=S.byMonth.indexOf(Math.max(...S.byMonth));
+  S.lowMonth=S.byMonth.map((v,i)=>[v,i]).filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0])[0][1];
+  S.pkHour=S.byHour.indexOf(Math.max(...S.byHour));S.pkDow=S.byDow.indexOf(Math.max(...S.byDow));
+  S.nightPct=Math.round(100*S.byHour.slice(0,5).reduce((a,b)=>a+b,0)/Math.max(1,S.n));
+  const dk=[...days.keys()].sort((a,b)=>a-b);
+  let bd=dk[0];for(const k of dk)if(days.get(k)>days.get(bd))bd=k;
+  S.busy={day:bd,n:days.get(bd)};
+  let run=1,rs=dk[0],best={len:1,from:dk[0],to:dk[0]},gap={len:0,from:dk[0],to:dk[0]};
+  for(let i=1;i<dk.length;i++){
+    if(dk[i]===dk[i-1]+1)run++;
+    else{const g=dk[i]-dk[i-1]-1;if(g>gap.len)gap={len:g,from:dk[i-1],to:dk[i]};run=1;rs=dk[i];}
+    if(run>best.len)best={len:run,from:rs,to:dk[i]};
+  }
+  S.streak=best;S.gap=gap;S.topEmoji=top(emoji,5);S.topWords=top(words,7);
+  const el=S.ppl.filter(p=>p.n>=Math.max(5,S.n*.02));
+  const aw=(t,f,why,ok=v=>v>0)=>{const w=el.slice().sort((a,b)=>f(b)-f(a))[0];if(w&&ok(f(w)))S.awards.push({t,name:w.name,why:why(w)});};
+  aw('The Yapper',p=>p.n,p=>`${fmt(p.n)} messages`);
+  aw('The Novelist',p=>p.avg,p=>`${p.avg.toFixed(1)} words per message`);
+  aw('The Speedster',p=>-p.med,p=>`replies in ${dur(p.med)}`,v=>isFinite(v));
+  aw('The Opener',p=>p.starts,p=>`started ${fmt(p.starts)} conversations`);
+  aw('The Night Owl',p=>p.night,p=>`${fmt(p.night)} messages after midnight`);
+  aw('The Interrogator',p=>p.q,p=>`asked ${fmt(p.q)} questions`);
+  aw('Easiest Laugh',p=>p.laughs,p=>`laughed ${fmt(p.laughs)} times`);
+  return S;
+}
+
+/* ---------- sample chat (invented people) ---------- */
+function sample(){
+  let s=20261223;
+  const r=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=a=>a[Math.floor(r()*a.length)],A='Aarav',B='Meera';
+  const both=['did you eat?','where are you','5 mins','ok ok fine','call me when you are free','home safe?','good morning ☀️','goodnight 🌙','chai?','biryani tonight?','wait what','no way','send the pic','I am outside','running late sorry','that movie was so bad','can not sleep','tell me everything','hahaha stop','so tired today','you will not believe what happened','same','okay but listen','who told you that','sent you the playlist 🎧','did you book the tickets?','mom says hi','five more minutes please','I knew it','remind me tomorrow','are you awake?','this weekend then?','the biryani was elite','chai first, then we talk','tickets booked 🎉'];
+  const own={[A]:['bro 💀','💀💀','I am crying 😭','trust me','biryani?','one sec','lol','haha okay','you up?'],[B]:['😂😂😂','stoppp 😂','🥺','miss you 🥺','hahahaha','okay goodnight for real 🌙','did you eat properly?','text me when you reach','❤️','so proud of you ❤️']};
+  const hrs=[8,9,9,13,13,18,19,20,21,21,22,22,22,23,23,23,0,0,1],out=[];
+  for(let d=new Date(2026,0,1);d<=new Date(2026,11,22);d.setDate(d.getDate()+1)){
+    const m=d.getMonth(),day=d.getDate();
+    if(m===4&&day>=11&&day<=19)continue;
+    if(r()<.08&&m!==8&&m!==9)continue;
+    let n=4+Math.floor(r()*r()*40);
+    if(d.getDay()%6===0)n=Math.round(n*1.5);
+    if(m===7)n=Math.round(n*1.7);
+    if(m===7&&day===9)n=412;
+    let who=r()<.6?B:A,t=new Date(d.getFullYear(),m,day,n>300?9:pick(hrs),Math.floor(r()*60),Math.floor(r()*60)).getTime();
+    for(let i=0;i<n;i++){
+      const media=r()<.06;
+      out.push({ts:t,a:who,x:media?'':pick(r()<.35?own[who]:both),media,del:false});
+      const sw=r()<.72;if(sw)who=who===A?B:A;
+      t+=sw?(who===B?8e3+r()*5e4:2e4+r()*2e5):4e3+r()*2e4;
+    }
+  }
+  return out.sort((a,b)=>a.ts-b.ts);
+}
+
+/* ---------- drawing ---------- */
+const W=1080,HT=1920;
+const THEMES=[
+  {bg:'#15120f',fg:'#f6ecdc',ac:'#ff5b35',soft:'#2a241e'},
+  {bg:'#ff5b35',fg:'#15120f',ac:'#f6ecdc',soft:'#e94a26'},
+  {bg:'#f6ecdc',fg:'#15120f',ac:'#0f6b57',soft:'#e9dcc6'},
+  {bg:'#0f6b57',fg:'#f6ecdc',ac:'#f4c531',soft:'#0c5a49'},
+  {bg:'#f4c531',fg:'#15120f',ac:'#c92c5c',soft:'#e7b722'},
+  {bg:'#23357f',fg:'#f6ecdc',ac:'#ff9db9',soft:'#1c2b69'},
+  {bg:'#d93a6a',fg:'#f6ecdc',ac:'#f4c531',soft:'#c62e5c'}
+];
+const F=(px,w=800)=>`${w} ${px}px "Bricolage Grotesque",system-ui,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+function T(c,txt,x,y,px,o={}){
+  let s=px;c.font=F(s,o.w);
+  if(o.max)while(c.measureText(txt).width>o.max&&s>22){s-=4;c.font=F(s,o.w);}
+  c.fillStyle=o.color;c.textAlign=o.align||'left';c.textBaseline='alphabetic';c.globalAlpha=o.alpha||1;
+  c.fillText(txt,x,y);c.globalAlpha=1;return s;
+}
+function wrap(c,txt,x,y,maxW,px,w,color,lh=1.22){
+  c.font=F(px,w);c.fillStyle=color;c.textAlign='left';c.textBaseline='alphabetic';
+  let line='';
+  for(const word of String(txt).split(' ')){
+    const t=line?line+' '+word:word;
+    if(c.measureText(t).width>maxW&&line){c.fillText(line,x,y);y+=px*lh;line=word;}else line=t;
+  }
+  if(line){c.fillText(line,x,y);y+=px*lh;}
+  return y;
+}
+const head=(c,th,txt,px=112)=>wrap(c,txt,90,360,900,px,800,th.fg,1.02)+30;
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
+function deco(c,th,i){
+  c.save();c.fillStyle=c.strokeStyle=th.soft;
+  const k=i%4;
+  if(k===0){c.beginPath();c.arc(W+80,HT-260,560,0,7);c.fill();}
+  else if(k===1){c.lineWidth=70;for(let r=260;r<1100;r+=190){c.beginPath();c.arc(-60,HT+40,r,0,7);c.stroke();}}
+  else if(k===2){c.beginPath();c.arc(W/2,-240,700,0,7);c.fill();}
+  else{c.beginPath();c.rect(0,1300,W,620);c.clip();c.lineWidth=90;for(let x=-HT;x<W;x+=260){c.beginPath();c.moveTo(x,HT);c.lineTo(x+HT,0);c.stroke();}}
+  c.restore();
+}
+function bars(c,th,items,y){
+  const m=Math.max(...items.map(i=>i.val),1);
+  for(const it of items){
+    T(c,it.label,90,y,54,{color:th.fg,w:700,max:600});
+    T(c,it.text,W-90,y,54,{color:th.fg,align:'right'});
+    c.fillStyle=th.soft;rr(c,90,y+28,900,44,22);
+    c.fillStyle=th.ac;rr(c,90,y+28,Math.max(44,900*it.val/m),44,22);
+    y+=170;
+  }
+  return y;
+}
+function cols(c,th,vals,labels,y,h,hi){
+  const n=vals.length,g=n>12?8:16,w=(900-g*(n-1))/n,m=Math.max(...vals,1);
+  vals.forEach((v,i)=>{
+    const bh=Math.max(10,h*v/m),x=90+i*(w+g);
+    c.fillStyle=i===hi?th.ac:th.fg;c.globalAlpha=i===hi?1:.28;rr(c,x,y+h-bh,w,bh,Math.min(14,w/2));c.globalAlpha=1;
+    if(labels[i])T(c,labels[i],x+w/2,y+h+56,30,{color:th.fg,w:600,align:'center'});
+  });
+}
+const pct=(a,b)=>Math.round(100*a/Math.max(1,b));
+const CARDS=[
+{tease:'The cover',kick:S=>`${S.yl} rewind`,draw(c,S,th){
+  let y=650;
+  if(S.ppl.length===2){T(c,short(S.ppl[0].name),90,y,190,{color:th.fg,max:900});T(c,'& '+short(S.ppl[1].name),90,y+190,190,{color:th.ac,max:900});y+=330;}
+  else y=wrap(c,S.title,90,y,900,150,800,th.fg,1.02)+20;
+  wrap(c,`${fmt(S.n)} messages. ${fmt(S.activeDays)} days of talking. One rewind.`,90,y,820,56,500,th.fg);
+  c.font=F(330);c.strokeStyle=th.ac;c.lineWidth=5;c.textAlign='left';c.strokeText(/^\d/.test(S.yl)?S.yl:'ALL',80,1660);
+}},
+{tease:'The count',kick:()=>'The count',draw(c,S,th){
+  T(c,fmt(S.n),84,720,300,{color:th.fg,max:900});
+  T(c,'messages',90,850,120,{color:th.ac});
+  let y=1030;
+  y=wrap(c,`That is ${fmt(S.perDay)} a day, every day you talked.`,90,y,860,54,500,th.fg)+36;
+  y=wrap(c,`${fmt(S.wordsTotal)} words: a ${fmt(Math.max(1,S.wordsTotal/275))}-page book nobody asked for.`,90,y,860,54,500,th.fg)+36;
+  if(S.media)wrap(c,`${fmt(S.media)} photos, videos, stickers and voice notes.`,90,y,860,54,500,th.fg);
+}},
+{tease:'Who carried the chat?',kick:()=>'The split',draw(c,S,th){
+  let y=head(c,th,'Who carried the chat'),p=S.ppl[0];
+  if(S.ppl.length===2){
+    T(c,pct(p.n,S.n)+'%',84,y+260,320,{color:th.ac});
+    y=wrap(c,`of everything came from ${short(p.name,20)}.`,90,y+360,860,54,500,th.fg)+150;
+  }else y+=110;
+  bars(c,th,S.ppl.slice(0,6).map(p=>({label:short(p.name,18),val:p.n,text:fmt(p.n)})),y);
+}},
+{tease:'Your loudest month',kick:()=>'The calendar',draw(c,S,th){
+  const y=head(c,th,`${MON[S.pkMonth]} was your month`);
+  cols(c,th,S.byMonth,[...'JFMAMJJASOND'],y+60,620,S.pkMonth);
+  wrap(c,`${fmt(S.byMonth[S.pkMonth])} messages in ${MON[S.pkMonth]} alone. Quietest: ${MON[S.lowMonth]}, with ${fmt(S.byMonth[S.lowMonth])}.`,90,y+860,860,50,500,th.fg);
+}},
+{tease:'The day it all went off',kick:()=>'The big one',draw(c,S,th){
+  const y=head(c,th,'The day it all went off'),d=new Date(S.busy.day*864e5),e=1440/S.busy.n;
+  T(c,DOW[d.getUTCDay()],90,y+120,64,{color:th.fg,w:700});
+  T(c,dd(S.busy.day),84,y+400,290,{color:th.ac,max:900});
+  T(c,`${fmt(S.busy.n)} messages`,90,y+580,110,{color:th.fg,max:900});
+  wrap(c,e<1.5?'More than one a minute, if nobody slept.':`One every ${Math.round(e)} minutes, if nobody slept.`,90,y+700,860,54,500,th.fg);
+}},
+{tease:'When does this chat come alive?',kick:()=>'The clock',draw(c,S,th){
+  const y=head(c,th,`${S.ppl.length===2?'You two come':'This chat comes'} alive at ${hr12(S.pkHour)}`);
+  const lab=[];lab[0]='12a';lab[6]='6a';lab[12]='12p';lab[18]='6p';
+  cols(c,th,S.byHour,lab,y+60,560,S.pkHour);
+  let yy=wrap(c,`${S.nightPct}% of messages were sent between midnight and 5 am.`,90,y+800,860,50,500,th.fg)+30;
+  wrap(c,`Loudest day of the week: ${DOW[S.pkDow]}.`,90,yy,860,50,500,th.fg);
+}},
+{tease:'Who texts first?',kick:()=>'The opener',draw(c,S,th){
+  let y=head(c,th,'Who texts first');
+  const o=S.ppl.slice().sort((a,b)=>b.starts-a.starts),p=o[0];
+  T(c,pct(p.starts,S.starts)+'%',84,y+260,320,{color:th.ac});
+  y=wrap(c,`of conversations were opened by ${short(p.name,20)}: ${fmt(p.starts)} of ${fmt(S.starts)}.`,90,y+360,860,54,500,th.fg)+130;
+  bars(c,th,o.slice(0,4).map(p=>({label:short(p.name,18),val:p.starts,text:fmt(p.starts)})),y);
+}},
+{tease:'Who replies faster?',kick:()=>'The wait',draw(c,S,th){
+  let y=head(c,th,'Reply speed');
+  const o=S.ppl.filter(p=>isFinite(p.med)).sort((a,b)=>a.med-b.med);
+  if(!o.length){wrap(c,'Not enough back-and-forth to time anyone.',90,y+140,860,60,500,th.fg);return;}
+  T(c,dur(o[0].med),84,y+250,250,{color:th.ac,max:900});
+  y=wrap(c,`is how long ${short(o[0].name,20)} takes to reply, on a typical message.`,90,y+350,860,54,500,th.fg)+110;
+  for(const p of o.slice(0,5)){T(c,short(p.name,18),90,y,58,{color:th.fg,w:700,max:560});T(c,dur(p.med),W-90,y,58,{color:th.fg,align:'right'});c.fillStyle=th.fg;c.globalAlpha=.2;c.fillRect(90,y+34,900,3);c.globalAlpha=1;y+=124;}
+  const slow=o[o.length-1],x=slow.med/o[0].med;
+  if(o.length>1)wrap(c,x>=1.3?`${short(o[0].name,20)} replies ${x.toFixed(1)}× faster than ${short(slow.name,20)}.`:'Basically a tie.',90,y+40,860,46,500,th.fg);
+}},
+{tease:'Your emoji of the year',kick:()=>'The emoji',draw(c,S,th){
+  const y=head(c,th,'Emoji of the year'),e=S.topEmoji;
+  if(!e.length){wrap(c,'Not a single emoji all year. Respect.',90,y+200,860,70,700,th.fg);return;}
+  T(c,e[0][0],W/2,y+470,380,{color:th.fg,align:'center'});
+  T(c,`used ${fmt(e[0][1])} times`,W/2,y+590,56,{color:th.fg,w:700,align:'center'});
+  const rest=e.slice(1),sp=900/Math.max(1,rest.length);
+  rest.forEach((v,i)=>{const x=90+sp*i+sp/2;T(c,v[0],x,y+850,130,{color:th.fg,align:'center'});T(c,fmt(v[1]),x,y+920,36,{color:th.fg,w:600,align:'center',alpha:.75});});
+  const f=S.ppl.filter(p=>p.fav).slice(0,3).map(p=>`${short(p.name,12)} ${p.fav}`).join('   ·   ');
+  T(c,f,W/2,y+1100,50,{color:th.fg,w:700,align:'center',max:900});
+}},
+{tease:'The words you wore out',kick:()=>'The vocabulary',draw(c,S,th){
+  let y=head(c,th,'Words you wore out')+110;
+  if(!S.topWords.length){wrap(c,'Mostly pictures, it turns out.',90,y,860,70,700,th.fg);return;}
+  [150,124,104,90,78,68,60].forEach((px,i)=>{const w=S.topWords[i];if(!w)return;
+    const cw=T(c,`×${fmt(w[1])}`,W-90,y,40,{color:th.fg,w:600,align:'right',alpha:.7});
+    T(c,w[0],90,y,px,{color:i?th.fg:th.ac,max:700});y+=px*1.12+22;});
+}},
+{tease:'Your longest streak',kick:()=>'The streak',draw(c,S,th){
+  const y=head(c,th,'The streak'),s=S.streak,g=S.gap;
+  T(c,fmt(s.len),84,y+330,400,{color:th.ac,max:900});
+  T(c,s.len===1?'day':'days in a row',90,y+460,96,{color:th.fg});
+  T(c,`${dd(s.from)} → ${dd(s.to)}, not one day off`,90,y+540,46,{color:th.fg,w:500,max:900});
+  T(c,'LONGEST SILENCE',90,y+760,38,{color:th.ac,w:700});
+  if(g.len){T(c,`${fmt(g.len)} ${g.len===1?'day':'days'}`,90,y+900,130,{color:th.fg});T(c,`${dd(g.from)} → ${dd(g.to)}`,90,y+975,46,{color:th.fg,w:500});}
+  else T(c,'None. Not one.',90,y+890,110,{color:th.fg});
+}},
+{tease:'The awards',kick:()=>'The ceremony',draw(c,S,th){
+  let y=head(c,th,'The awards')+90;
+  for(const a of S.awards.slice(0,6)){
+    T(c,a.t.toUpperCase(),90,y,36,{color:th.ac,w:700});
+    T(c,short(a.name,20),90,y+72,66,{color:th.fg,max:900});
+    T(c,a.why,90,y+122,36,{color:th.fg,w:500,alpha:.8});
+    y+=205;
+  }
+}},
+{tease:'The full recap',kick:S=>short(S.title,34),draw(c,S,th){
+  const y=head(c,th,`${S.yl} in one card`)+60;
+  const tiles=[[fmt(S.n),'messages'],[hr12(S.pkHour),'peak hour'],[`${fmt(S.streak.len)} days`,'longest streak'],[S.topEmoji[0]?.[0]||'—','top emoji'],[S.topWords[0]?.[0]||'—','most-used word'],[dd(S.busy.day),'busiest day']];
+  tiles.forEach((t,i)=>{const x=90+(i%2)*465,ty=y+Math.floor(i/2)*310;c.fillStyle=th.soft;rr(c,x,ty,435,280,28);
+    T(c,t[0],x+34,ty+150,92,{color:th.fg,max:367});T(c,t[1],x+34,ty+222,36,{color:th.ac,w:700});});
+  T(c,`Make yours → ${SITE}`,90,y+1020,46,{color:th.fg,w:700,max:900});
+}}
+];
+function renderCard(c,i,S,locked){
+  const th=THEMES[i%THEMES.length];
+  c.save();c.globalAlpha=1;c.fillStyle=th.bg;c.fillRect(0,0,W,HT);deco(c,th,i);
+  try{c.letterSpacing='5px';}catch{}
+  T(c,CARDS[i].kick(S).toUpperCase(),90,210,34,{color:th.ac,w:700,max:900});
+  try{c.letterSpacing='0px';}catch{}
+  CARDS[i].draw(c,S,th);
+  if(locked){
+    const t=document.createElement('canvas');t.width=27;t.height=48;t.getContext('2d').drawImage(c.canvas,0,0,27,48);
+    c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(t,0,0,W,HT);
+    c.fillStyle=th.bg;c.globalAlpha=.55;c.fillRect(0,0,W,HT);c.globalAlpha=1;
+    T(c,'🔒',W/2,760,170,{color:th.fg,align:'center'});
+    c.textAlign='center';
+    const words=CARDS[i].tease.split(' ');let line='',y=960;c.font=F(96);c.fillStyle=th.fg;
+    for(const w of words){const s=line?line+' '+w:w;if(c.measureText(s).width>860&&line){c.fillText(line,W/2,y);y+=104;line=w;}else line=s;}
+    c.fillText(line,W/2,y);
+    T(c,`Card ${i+1} of ${CARDS.length}`,W/2,y+110,44,{color:th.ac,w:700,align:'center'});
+  }
+  T(c,CONFIG.name,90,HT-84,42,{color:th.fg});
+  T(c,SITE,W-90,HT-84,30,{color:th.fg,w:500,align:'right',alpha:.8,max:560});
+  c.restore();
+}
+function og(){
+  const o=document.createElement('canvas');o.width=1200;o.height=630;const c=o.getContext('2d');
+  c.fillStyle='#15120f';c.fillRect(0,0,1200,630);
+  const S=analyze(sample(),'Aarav & Meera','2026');
+  [[0,700,110,-7],[4,850,70,2],[8,985,120,9]].forEach(([i,x,y,a])=>{
+    const t=document.createElement('canvas');t.width=W;t.height=HT;renderCard(t.getContext('2d'),i,S,false);
+    c.save();c.translate(x,y);c.rotate(a*Math.PI/180);c.shadowColor='#000a';c.shadowBlur=40;c.beginPath();c.roundRect(0,0,236,420,18);c.fill();c.shadowBlur=0;c.clip();c.drawImage(t,0,0,236,420);c.restore();
+  });
+  T(c,'A year of yapping,',64,236,78,{color:'#f6ecdc'});T(c,'rewound.',64,322,78,{color:'#ff5b35'});
+  wrap(c,'Turn a WhatsApp chat export into 13 story cards. Private: it runs in your browser.',64,400,560,30,500,'#d9cdb9',1.35);
+  T(c,CONFIG.name,64,566,36,{color:'#f6ecdc'});
+  return o;
+}
+
+/* ---------- app ---------- */
+let ALL=[],TITLE='',S=null,idx=0;
+const cv=$('#cv'),ctx=cv.getContext('2d');
+const isLocked=i=>paywall&&!unlocked&&i>=CONFIG.freeCards;
+function draw(){
+  const lk=isLocked(idx);
+  renderCard(ctx,idx,S,lk);
+  $('#prog').innerHTML=CARDS.map((_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('');
+  $('#pay').hidden=!lk;$('#save').hidden=$('#share').hidden=lk;
+  cv.setAttribute('aria-label',`Card ${idx+1} of ${CARDS.length}: ${CARDS[idx].tease}`);
+}
+function go(d){idx=Math.max(0,Math.min(CARDS.length-1,idx+d));draw();}
+function setYear(y){
+  let ms=y==='all'?ALL:ALL.filter(m=>new Date(m.ts).getFullYear()===+y);
+  if(ms.length<20){ms=ALL;y='all';$('#year').value='all';}
+  S=analyze(ms,TITLE,y==='all'?'All-time':String(y));idx=0;draw();
+}
+function open(msgs,title){
+  ALL=msgs;TITLE=title;
+  const cnt=new Map();for(const m of msgs){const y=new Date(m.ts).getFullYear();cnt.set(y,(cnt.get(y)||0)+1);}
+  const ys=[...cnt.keys()].sort((a,b)=>b-a);
+  $('#year').innerHTML=ys.map(y=>`<option value="${y}">${y}</option>`).join('')+'<option value="all">All-time</option>';
+  const def=ys.find(y=>cnt.get(y)>=50)||'all';$('#year').value=def;
+  $('#home').hidden=true;$('#viewer').hidden=false;window.scrollTo(0,0);setYear(String(def));
+}
+function fail(msg){$('#err').textContent=msg;$('#err').hidden=false;$('#dropcta').textContent='Choose your chat export';}
+async function handle(file){
+  if(!file)return;
+  $('#err').hidden=true;$('#dropcta').textContent='Reading…';
+  try{
+    const msgs=parseChat(await readExport(file));
+    if(msgs.length<20)return fail("Couldn't find enough messages in that file. Use the .txt or .zip that WhatsApp gives you from Export chat.");
+    const names=[...new Set(msgs.map(m=>m.a))];
+    const fn=/WhatsApp Chat (?:with|-) (.+?)\.(?:txt|zip)$/i.exec(file.name);
+    await fontsReady;
+    open(msgs,names.length===2?names.join(' & '):(fn?fn[1]:'The group chat'));
+  }catch(e){fail(e.message||'That file could not be read.');}
+  $('#dropcta').textContent='Choose your chat export';
+}
+const fontsReady=Promise.race([Promise.all([400,500,600,700,800].map(w=>document.fonts.load(F(60,w)))).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]);
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function tryCode(code){
+  if(!code||!CONFIG.codeHashes.includes(await sha(code.trim().toUpperCase())))return false;
+  LS.set('yr_u','1');unlocked=true;if(S)draw();return true;
+}
+const blob=()=>new Promise(r=>cv.toBlob(r,'image/png'));
+async function save(){const a=document.createElement('a');a.href=URL.createObjectURL(await blob());a.download=`yaprewind-${idx+1}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);}
+async function share(){
+  const f=new File([await blob()],`yaprewind-${idx+1}.png`,{type:'image/png'});
+  if(navigator.canShare?.({files:[f]}))navigator.share({files:[f],text:`Our year in chat, made with ${SITE}`}).catch(()=>{});else save();
+}
+$('#file').onchange=e=>{handle(e.target.files[0]);e.target.value='';};
+const drop=$('#drop');
+['dragover','dragenter'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over');}));
+drop.addEventListener('drop',e=>handle(e.dataTransfer.files[0]));
+$('#demo').onclick=async()=>{await fontsReady;open(sample(),'Aarav & Meera');};
+$('#back').onclick=()=>{ALL=[];S=null;$('#viewer').hidden=true;$('#home').hidden=false;};
+$('#year').onchange=e=>setYear(e.target.value);
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
+cv.onclick=e=>{const r=cv.getBoundingClientRect();go((e.clientX-r.left)/r.width<.35?-1:1);};
+$('#save').onclick=save;$('#share').onclick=share;
+$('#code').onclick=async()=>{const c=prompt('Enter your unlock code');if(c&&!(await tryCode(c)))alert('That code did not match. Check it and try again.');};
+$('#buy').href=CONFIG.checkoutUrl||'#';$('#buy').textContent=`Unlock all 13 cards · ${CONFIG.price}`;
+if(!CONFIG.checkoutUrl)$('#buy').onclick=e=>{e.preventDefault();alert('Checkout is not connected yet.');};
+document.addEventListener('keydown',e=>{if($('#viewer').hidden)return;if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);});
+$('#edition').textContent=new Date().getMonth()<2?new Date().getFullYear()-1:new Date().getFullYear();
+if(paywall){$('#priceline').hidden=false;$('#priceline').textContent=`The first ${CONFIG.freeCards} cards are free. All 13 are ${CONFIG.price}, paid once. No subscription.`;}
+if(qs.get('unlock'))tryCode(qs.get('unlock')).then(()=>history.replaceState(null,'',location.pathname));
+fontsReady.then(()=>{
+  const Sx=analyze(sample(),'Aarav & Meera','2026');
+  document.querySelectorAll('.fan canvas').forEach((el,i)=>{const c=el.getContext('2d');c.scale(.5,.5);renderCard(c,[4,0,8][i],Sx,false);});
+});
+window.YR={parseChat,analyze,sample,renderCard,readExport,og,handle,CARDS};
+</script>
+</body>
+</html>
